@@ -1,0 +1,592 @@
+<title>LaoSEAsia Software</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Noto+Sans+Lao:wght@400;500;700&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout concept: a dark "stage" hero with a live spectrum, then calm content pages (Home / Software / Download / About / Buy now) switched by the URL hash. */
+:root{
+  --bg:#F6F5FB; --surface:#FFFFFF; --surface2:#ECEAF5; --fg:#171726; --mute:#5C5D78; --line:#DCD9EA;
+  --accent:#D42A41; --accent-fg:#FFFFFF; --stage:#0C0D17; --stage-fg:#F1F0FA; --ok:#1E8A4C;
+  --display:"Unbounded","Noto Sans Lao","Leelawadee UI","Segoe UI",system-ui,sans-serif; --body:"DM Sans","Noto Sans Lao","Leelawadee UI","Segoe UI",system-ui,sans-serif; --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B0C15; --surface:#14152A; --surface2:#1C1E38; --fg:#ECEBF6; --mute:#9C9EBC; --line:#2A2C48; --accent:#F0475D; --ok:#5FD48D; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B0C15; --surface:#14152A; --surface2:#1C1E38; --fg:#ECEBF6; --mute:#9C9EBC; --line:#2A2C48; --accent:#F0475D; --ok:#5FD48D; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,4vw,2.1rem)} h3{font-size:1.05rem;font-weight:500}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1080px;margin-inline:auto}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+/* language switch */
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--mute);font:700 13px var(--body);padding:6px 12px;cursor:pointer;min-height:32px}
+.lang button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+:lang(lo) body{line-height:1.8}
+:lang(lo) h1,:lang(lo) h2,:lang(lo) h3{letter-spacing:0;line-height:1.4}
+:lang(lo) .stage h1{font-size:clamp(1.7rem,4.6vw,2.9rem)}
+:lang(lo) .phead h1{font-size:clamp(1.6rem,4.2vw,2.4rem)}
+:lang(lo) h2{font-size:clamp(1.3rem,3.4vw,1.8rem)}
+:lang(lo) .eyebrow,:lang(lo) .tag,:lang(lo) .pill,:lang(lo) .cmp th,:lang(lo) .req dt{letter-spacing:0;text-transform:none}
+/* header */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;flex-wrap:wrap;padding-block:6px}
+.brand{font-family:var(--display);font-weight:700;font-size:15px;text-decoration:none;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:7px;background:conic-gradient(from 200deg,#ff3b5c,#ffb340,#37d67a,#3aa0ff,#a35cff,#ff3b5c);display:block}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:500;font-size:14px;color:var(--mute)}
+nav a:hover{color:var(--fg);background:var(--surface2)}
+nav a[aria-current="page"]{color:var(--fg);background:var(--surface2)}
+nav a.buy{background:var(--accent);color:var(--accent-fg)}
+nav a.buy:hover{filter:brightness(1.08);background:var(--accent);color:var(--accent-fg)}
+
+.view{display:none;padding-block:0 72px}
+.view.on{display:block}
+
+/* hero */
+.stage{background:var(--stage);color:var(--stage-fg);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));position:relative;overflow:hidden}
+.stage .wrap{padding-block:64px 0}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#B7B8D6;font-weight:700}
+.stage h1{font-size:clamp(2rem,6.4vw,4.1rem);margin-top:14px;max-width:15ch}
+.stage .lead{max-width:52ch;margin-top:18px;color:#C9CAE2;font-size:1.08rem}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:10px;border:1px solid transparent;font:700 15px var(--body);text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--accent);color:var(--accent-fg)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.ghost{border-color:var(--line);color:var(--fg);background:transparent}
+.btn.ghost:hover{background:var(--surface2)}
+.stage .btn.ghost{border-color:#3A3C5E;color:var(--stage-fg)}
+.stage .btn.ghost:hover{background:#1A1C32}
+.btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+#hero{display:block;width:100%;height:230px;margin-top:36px}
+.hero-note{font-size:12px;color:#8E90B0;padding-bottom:14px}
+
+/* sections */
+.section{padding-top:72px}
+.section>h2{margin-bottom:8px}
+.sub{color:var(--mute);max-width:62ch}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px 32px;margin-top:32px}
+.grid4 div{min-width:0}
+.grid4 h3{margin-bottom:6px}
+.grid4 p{color:var(--mute);font-size:15px}
+.tag{display:inline-block;font:700 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px 56px;align-items:start}
+.cmp{width:100%;border-collapse:collapse;margin-top:24px;font-size:15px}
+.cmp th,.cmp td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+.cmp th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.scroll{overflow-x:auto}
+.yes{color:var(--ok);font-weight:700}
+.band{margin-top:72px;padding:28px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:flex;gap:20px 40px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.band p{color:var(--mute);max-width:56ch}
+
+/* product cards */
+.prods{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:28px}
+.prod{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:14px;padding:24px;background:var(--surface);text-decoration:none;min-width:0}
+a.prod:hover{border-color:var(--accent)}
+.prod .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--stage)}
+.prod .ic svg{width:30px;height:30px}
+.prod h3{font-size:1.15rem}
+.prod p{color:var(--mute);font-size:15px;flex:1}
+.pill{display:inline-block;align-self:flex-start;font:700 11px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--surface2);color:var(--mute)}
+.pill.live{background:var(--accent);color:var(--accent-fg)}
+.prod .go{font-weight:700;font-size:14px;color:var(--accent)}
+.soon{border:1px dashed var(--line);border-radius:14px;padding:28px;margin-top:32px;background:var(--surface);display:grid;gap:14px;max-width:640px}
+.soon p{color:var(--mute)}
+.back{display:inline-block;margin-top:40px;color:var(--mute);font-size:14px;text-decoration:none;font-weight:500}
+.back:hover{color:var(--fg)}
+/* page head */
+.phead{padding-top:56px}
+.phead h1{font-size:clamp(1.8rem,5vw,3rem);max-width:20ch}
+.phead p{margin-top:14px;color:var(--mute);max-width:60ch;font-size:1.05rem}
+
+/* software feature rows */
+.feat{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:16px 56px;padding-block:40px;border-top:1px solid var(--line)}
+.feat:first-of-type{margin-top:36px}
+.feat h2{font-size:1.4rem}
+.feat .k{color:var(--mute);margin-top:10px;font-size:15px}
+.feat ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.feat li{padding-left:22px;position:relative}
+.feat li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:3px;border-radius:2px;background:var(--accent)}
+.feat li b{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-size:13px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;color:var(--mute);background:var(--surface)}
+#beams{display:block;width:100%;height:190px;border-radius:12px;background:var(--stage);margin-top:18px}
+
+/* download */
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:32px}
+.dl article{border:1px solid var(--line);border-radius:14px;padding:24px;background:var(--surface);display:flex;flex-direction:column;gap:10px;min-width:0}
+.dl article p{color:var(--mute);font-size:15px;flex:1}
+.dl .meta{font-family:var(--mono);font-size:12.5px;color:var(--mute)}
+.steps{counter-reset:s;display:grid;gap:14px;margin:28px 0 0;padding:0;list-style:none}
+.steps li{counter-increment:s;padding-left:46px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font:700 14px var(--display)}
+.steps b{display:block}
+.steps span{color:var(--mute);font-size:15px}
+.req{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:20px}
+.req dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.req dd{margin:4px 0 0}
+.warn{margin-top:20px;padding:14px 16px;border-radius:10px;background:var(--surface2);font-size:14.5px;color:var(--mute)}
+
+/* buy */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:24px}
+.plan{position:relative}
+.plan input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.plan label{display:block;border:1.5px solid var(--line);border-radius:12px;padding:16px;background:var(--surface);cursor:pointer;height:100%}
+.plan input:checked+label{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.plan input:focus-visible+label{outline:3px solid var(--accent);outline-offset:3px}
+.plan .n{font-size:13px;color:var(--mute);font-weight:500}
+.plan .p{font:700 1.5rem var(--display);margin-top:6px}
+.plan .p small{font:500 12px var(--body);color:var(--mute)}
+.plan .s{font-size:12.5px;color:var(--mute);margin-top:4px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.form .full{grid-column:1/-1}
+.form label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px;font-weight:500}
+.form input[type=text],.form input[type=email]{width:100%;min-height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:16px var(--body)}
+.form input.mono{font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.err{color:var(--accent);font-size:13px;margin-top:6px;min-height:1em}
+.sum{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--surface);white-space:pre-wrap;font-family:var(--mono);font-size:13px;line-height:1.55;overflow-x:auto}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.status{font-size:14px;color:var(--ok);min-height:1.2em}
+.tick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:36px}
+.tick div{border-top:2px solid var(--accent);padding-top:12px}
+.tick b{display:block;margin-bottom:4px}
+.tick span{color:var(--mute);font-size:15px}
+
+/* about */
+.contacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:28px}
+.contacts a{display:block;border:1px solid var(--line);border-radius:12px;padding:18px;text-decoration:none;background:var(--surface)}
+.contacts a:hover{border-color:var(--accent)}
+.contacts small{color:var(--mute);display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.contacts strong{font:500 1.1rem var(--display);display:block;margin-top:6px;overflow-wrap:anywhere}
+
+footer{border-top:1px solid var(--line);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:28px max(16px,env(safe-area-inset-left,0px)) calc(28px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:760px){
+  .split,.feat{grid-template-columns:minmax(0,1fr)}
+  .form{grid-template-columns:minmax(0,1fr)}
+  .stage .wrap{padding-top:44px}
+  .bar{padding-block:8px}
+  nav a{padding:7px 10px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<header><div class="wrap bar">
+  <a class="brand" href="#home"><i aria-hidden="true"></i>LaoSEAsia Software</a>
+  <nav aria-label="Main">
+    <a href="#home" data-v="home">Home</a><a href="#software" data-v="software">Software</a><a href="#download" data-v="download">Download</a><a href="#about" data-v="about">About</a><a href="#buy" data-v="buy" class="buy">Buy now</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="lo" aria-pressed="false">ລາວ</button></div>
+</div></header>
+
+<main>
+<!-- ============ HOME ============ -->
+<section class="view" id="v-home">
+  <div class="stage"><div class="wrap">
+    <div class="eyebrow">LaoSEAsia · Windows software</div>
+    <h1>Tools for music, photos and family history.</h1>
+    <p class="lead">Three Windows programs from LaoSEAsia. Spectrum is ready to download now. Photo Retouch and Family Tree Builder are on the way.</p>
+    <div class="cta"><a class="btn primary" href="#software">See all software</a><a class="btn ghost" href="#download">Download</a></div>
+    <canvas id="hero" aria-label="Animated example from LaoSEAsia Spectrum"></canvas>
+    <div class="hero-note">Animated example from Spectrum, drawn for this page. The real program reacts to your own music.</div>
+  </div></div>
+
+  <div class="wrap">
+    <div class="section">
+      <h2>Our software</h2>
+      <p class="sub">Each program is a separate download. Pick the one you need.</p>
+      <div class="prods">
+        <a class="prod" href="#spectrum"><div class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-width="3.4" stroke-linecap="round"><path d="M5 20v4" stroke="#ff3b5c"/><path d="M10 14v14" stroke="#ffb340"/><path d="M15.5 6v22" stroke="#37d67a"/><path d="M21 11v12" stroke="#3aa0ff"/><path d="M27 17v6" stroke="#a35cff"/></g></svg></div><span class="pill live">Available</span><h3>LaoSEAsia Spectrum</h3><p>Music visualizer with spectrums, light shows and a 3D concert stage. Exports MP4 up to 4K.</p><span class="go">View Spectrum</span></a>
+        <a class="prod" href="#photo-retouch"><div class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#F1F0FA" stroke-width="2"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="4.2"/><path d="M16 5l5 8.5M26 11l-9.8 1.6M26.5 21.5l-8.6-5M16 27l-5-8.5M6 21l9.8-1.6M5.5 10.5l8.6 5" stroke="#ff9a3c"/></g></svg></div><span class="pill">Coming soon</span><h3>LaoSEAsia Photo Retouch</h3><p>Photo retouching software for Windows.</p><span class="go">Learn more</span></a>
+        <a class="prod" href="#family-tree"><div class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#F1F0FA"><circle cx="16" cy="6" r="3.4"/><circle cx="8" cy="19" r="3.4"/><circle cx="24" cy="19" r="3.4"/><circle cx="5" cy="28" r="2.4"/><circle cx="11.5" cy="28" r="2.4"/></g><path d="M16 9.4v4.1M16 13.5L8 15.6M16 13.5l8 2.1M8 22.4v3.2M8 25.6L5 25.6M8 25.6l3.5 0" fill="none" stroke="#6BE08F" stroke-width="2" stroke-linecap="round"/></svg></div><span class="pill">Coming soon</span><h3>LaoSEAsia Family Tree Builder</h3><p>Build and keep your family tree on your own computer.</p><span class="go">Learn more</span></a>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Spectrum, in short</h2>
+      <p class="sub">Add layers, set them to the beat and watch the preview react while the song plays.</p>
+      <div class="grid4">
+        <div><span class="tag">Spectrum</span><h3>Spectrum styles</h3><p>Bars, waves and more, with rainbow colour, opacity, scale and position on every layer.</p></div>
+        <div><span class="tag">Light</span><h3>Lights that follow the drums</h3><p>Kick, Snare, Tom, Hi-hat and Bass each drive their own lights.</p></div>
+        <div><span class="tag">Concert</span><h3>3D concert stage</h3><p>Moving heads, lasers, strobes, an LED screen and beams through the crowd.</p></div>
+        <div><span class="tag">Export</span><h3>MP4 up to 4K, 60 fps</h3><p>GPU rendering with hardware encoding on NVIDIA, AMD and Intel graphics.</p></div>
+      </div>
+    </div>
+
+    <div class="band">
+      <div><h2 style="font-size:1.4rem">Spectrum Pro from 1.99 USD</h2><p style="margin-top:8px">Free exports at 480p. A Pro key unlocks 720p, 1080p and 4K. Order on WhatsApp.</p></div>
+      <a class="btn primary" href="#buy">See prices</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SOFTWARE HUB ============ -->
+<section class="view" id="v-software"><div class="wrap">
+  <div class="phead"><span class="tag">Software</span><h1>All LaoSEAsia software</h1><p>Windows programs built by LaoSEAsia. New programs are added here as they are released.</p></div>
+  <div class="prods">
+    <a class="prod" href="#spectrum"><div class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-width="3.4" stroke-linecap="round"><path d="M5 20v4" stroke="#ff3b5c"/><path d="M10 14v14" stroke="#ffb340"/><path d="M15.5 6v22" stroke="#37d67a"/><path d="M21 11v12" stroke="#3aa0ff"/><path d="M27 17v6" stroke="#a35cff"/></g></svg></div><span class="pill live">Available</span><h3>LaoSEAsia Spectrum</h3><p>Music visualizer and MP4 renderer. Spectrum layers, drum-driven light shows, a 3D concert stage, picture and video layers, export up to 4K.</p><span class="go">See features</span></a>
+    <a class="prod" href="#photo-retouch"><div class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#F1F0FA" stroke-width="2"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="4.2"/><path d="M16 5l5 8.5M26 11l-9.8 1.6M26.5 21.5l-8.6-5M16 27l-5-8.5M6 21l9.8-1.6M5.5 10.5l8.6 5" stroke="#ff9a3c"/></g></svg></div><span class="pill">Coming soon</span><h3>LaoSEAsia Photo Retouch</h3><p>Photo retouching software for Windows. Features will be listed here before release.</p><span class="go">Learn more</span></a>
+    <a class="prod" href="#family-tree"><div class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#F1F0FA"><circle cx="16" cy="6" r="3.4"/><circle cx="8" cy="19" r="3.4"/><circle cx="24" cy="19" r="3.4"/><circle cx="5" cy="28" r="2.4"/><circle cx="11.5" cy="28" r="2.4"/></g><path d="M16 9.4v4.1M16 13.5L8 15.6M16 13.5l8 2.1M8 22.4v3.2M8 25.6L5 25.6M8 25.6l3.5 0" fill="none" stroke="#6BE08F" stroke-width="2" stroke-linecap="round"/></svg></div><span class="pill">Coming soon</span><h3>LaoSEAsia Family Tree Builder</h3><p>Build and keep your family tree on your own computer. Features will be listed here before release.</p><span class="go">Learn more</span></a>
+  </div>
+</div></section>
+
+<!-- ============ PHOTO RETOUCH ============ -->
+<section class="view" id="v-photo-retouch"><div class="wrap">
+  <div class="phead"><span class="tag">Coming soon</span><h1>LaoSEAsia Photo Retouch</h1><p>Photo retouching software for Windows, from the makers of LaoSEAsia Spectrum.</p></div>
+  <div class="soon"><h3>In development</h3><p>The feature list, screenshots and download will appear on this page when the program is ready. Tell us what you would like it to do and we will tell you when it is released.</p>
+    <div class="row"><a class="btn primary" id="n-photo" href="#photo-retouch" target="_blank" rel="noopener">Message us on WhatsApp</a></div></div>
+  <a class="back" href="#software">All software</a>
+</div></section>
+
+<!-- ============ FAMILY TREE ============ -->
+<section class="view" id="v-family-tree"><div class="wrap">
+  <div class="phead"><span class="tag">Coming soon</span><h1>LaoSEAsia Family Tree Builder</h1><p>Build and keep your family tree on your own computer.</p></div>
+  <div class="soon"><h3>In development</h3><p>The feature list, screenshots and download will appear on this page when the program is ready. Tell us what you would like it to do and we will tell you when it is released.</p>
+    <div class="row"><a class="btn primary" id="n-family" href="#family-tree" target="_blank" rel="noopener">Message us on WhatsApp</a></div></div>
+  <a class="back" href="#software">All software</a>
+</div></section>
+
+<!-- ============ SPECTRUM ============ -->
+<section class="view" id="v-spectrum"><div class="wrap">
+  <div class="phead"><span class="tag">Available now</span><h1>LaoSEAsia Spectrum</h1><p>A layer based music visualizer. Stack spectrums, lights, pictures, video and a concert stage, then export the result.</p><div class="cta"><a class="btn primary" href="#download">Download</a><a class="btn ghost" href="#buy">Buy Pro</a></div></div>
+
+  <div class="scroll"><table class="cmp"><thead><tr><th>Export size</th><th>Free</th><th>Pro</th></tr></thead><tbody><tr><td>480p</td><td class="yes">Included</td><td class="yes">Included</td></tr><tr><td>720p</td><td>Locked</td><td class="yes">Included</td></tr><tr><td>1080p, 30 and 60 fps</td><td>Locked</td><td class="yes">Included</td></tr><tr><td>4K</td><td>Locked</td><td class="yes">Included</td></tr></tbody></table></div>
+
+  <div class="feat"><div><h2>Spectrum layers</h2><p class="k">The classic visualizer, fully adjustable.</p></div>
+    <ul>
+      <li><b>Many spectrum styles</b> that you can switch with one click.</li>
+      <li><b>Rainbow or single colour</b>, with adjustable rainbow speed.</li>
+      <li><b>Opacity, scale and position</b> for every layer, plus beat reaction.</li>
+      <li><b>Use as a screen.</b> Any spectrum style can also be shown on the concert screen.</li>
+    </ul></div>
+
+  <div class="feat"><div><h2>Light layer and drum rig</h2><p class="k">Lights that move with the song, not just with volume.</p></div>
+    <div><ul>
+      <li><b>30 extra light styles</b> across beams, lasers, flares and club ambience.</li>
+      <li><b>Drum rig with 5 channels:</b> Kick, Snare, Tom, Hi-hat and Bass line.</li>
+      <li><b>Each channel is separate:</b> light type, colour, count, X and Y position, scale, opacity and sensitivity.</li>
+      <li><b>Follow the drums.</b> The light console can run automatic cues from the same drum detection.</li>
+    </ul>
+    <div class="chips"><span class="chip">Kick</span><span class="chip">Snare</span><span class="chip">Tom</span><span class="chip">Hi-hat</span><span class="chip">Bass line</span></div></div></div>
+
+  <div class="feat"><div><h2>Concert stage</h2><p class="k">Its own layer. Add it with “+ Concert”.</p><canvas id="beams" aria-label="Animated example of concert stage lights"></canvas></div>
+    <ul>
+      <li><b>Real 3D stage</b> measured in metres, with truss, towers, LED wall, haze and a crowd.</li>
+      <li><b>12 fixture types,</b> each with its own on and off switch: moving heads (beam, spot and wash are separate), lasers, strobes, blinders and more.</li>
+      <li><b>Light routing.</b> Send Top, Left, Right, Floor and Audience lights to Kick, Snare, Tom, Hi-hat, Bass line, Always or Off. Optional colour per zone.</li>
+      <li><b>Beams through the audience</b> for the big festival look.</li>
+      <li><b>Music styles.</b> Auto-detect, or choose EDM, DJ, Dance, Pop, Ballad, Rock, Hip-hop or Custom, so slow songs look slow and drops look big.</li>
+      <li><b>Show sections.</b> Intro, build-up, drop, breakdown and outro follow the energy of the song.</li>
+      <li><b>Realism control</b> for soft light mixing and a lens-like vignette.</li>
+      <li><b>Safe strobe.</b> Strobe flashes are limited to 3 per second.</li>
+    </ul></div>
+
+  <div class="feat"><div><h2>BG screen behind the DJ</h2><p class="k">The LED monitor in the middle of the stage.</p></div>
+    <ul>
+      <li><b>Picture or video</b> on the screen, with opacity, scale, position and beat zoom.</li>
+      <li><b>Any spectrum style</b> on top, with rainbow or one colour.</li>
+      <li><b>Fill screen</b> mode for narrow or portrait windows.</li>
+    </ul></div>
+
+  <div class="feat"><div><h2>Picture and video layers</h2><p class="k">Your artwork, logo or background clip.</p></div>
+    <ul>
+      <li><b>Picture spin</b> like a CD disc or a clock hand, with adjustable speed.</li>
+      <li><b>Video layers</b> play through FFmpeg with a frame queue for smooth playback, also as a background.</li>
+      <li><b>Position, scale and opacity</b> on every layer.</li>
+    </ul></div>
+
+  <div class="feat"><div><h2>MP4 export</h2><p class="k">Built for long songs and big sizes.</p></div>
+    <div><ul>
+      <li><b>480p free.</b> 720p, 1080p (30 and 60 fps) and 4K with Pro.</li>
+      <li><b>GPU rendering.</b> Frames are drawn on the graphics card and handed to FFmpeg while the next frame is already drawing.</li>
+      <li><b>Hardware encoding</b> through NVIDIA NVENC, AMD AMF or Intel QuickSync, with a CPU fallback.</li>
+      <li><b>Video colours tagged BT.709</b> so YouTube and phones show the right colours.</li>
+    </ul><div class="chips"><span class="chip">480p</span><span class="chip">720p</span><span class="chip">1080p 30</span><span class="chip">1080p 60</span><span class="chip">4K</span></div></div></div>
+
+  <div class="feat"><div><h2>Presets, projects and Windows</h2><p class="k">Save your work and open it fast.</p></div>
+    <ul>
+      <li><b>Preset files (.lsa)</b> for looks you want to reuse.</li>
+      <li><b>Project files (.lsaprj)</b> that pack your pictures and videos with the layers, so a project moves to another PC.</li>
+      <li><b>Right-click “Play with LaoSEAsia Spectrum”</b> on audio and video files, and a choice to make it your default player.</li>
+      <li><b>Flat, modern dark interface</b> with collapsible property groups.</li>
+    </ul></div>
+
+  <div class="feat"><div><h2>Pro licence</h2><p class="k">Simple and tied to your computer.</p></div>
+    <ul>
+      <li><b>Machine locked key.</b> You send your Machine ID, LaoSEAsia returns a key made for that computer.</li>
+      <li><b>Your name and email</b> are written into the key and shown in the About window.</li>
+      <li><b>7 days to lifetime.</b> Timed keys show the days left.</li>
+      <li><b>Reinstalling Windows?</b> Send the Machine ID again to get your key re-issued.</li>
+    </ul></div>
+
+  <div class="band"><div><h2 style="font-size:1.4rem">Try it free, then unlock HD</h2><p style="margin-top:8px">Download the software and export in 480p without a key.</p></div><div class="cta" style="margin:0"><a class="btn primary" href="#download">Download</a><a class="btn ghost" href="#buy">Buy now</a></div></div>
+<a class="back" href="#software">All software</a>
+</div></section>
+
+<!-- ============ DOWNLOAD ============ -->
+<section class="view" id="v-download"><div class="wrap">
+  <div class="phead"><span class="tag">Download</span><h1>Download LaoSEAsia software</h1><p>Windows 10 and 11, 64-bit. Each program is a separate installer.</p></div>
+
+  <h2 style="margin-top:44px;font-size:1.3rem">LaoSEAsia Spectrum</h2>
+  <p class="sub" style="margin-top:6px">Free to use with 480p export. Add a Pro key any time from inside the program.</p>
+  <div class="dl">
+    <article><h3>Installer, small</h3><p>The smallest download. Setup checks for the Microsoft .NET 8 Desktop Runtime and installs it if it is missing.</p><div class="meta">Windows 10 / 11, 64-bit</div><a class="btn primary" id="dl1" href="#download" target="_blank" rel="noopener">Download installer</a></article>
+    <article><h3>Installer with .NET included</h3><p>Larger file that carries the .NET runtime inside, so it also installs on a computer without internet.</p><div class="meta">Windows 10 / 11, 64-bit</div><a class="btn ghost" id="dl2" href="#download" target="_blank" rel="noopener">Download full installer</a></article>
+  </div>
+  <div class="warn" id="dlwarn" hidden>The download links are not set on this page yet. Message LaoSEAsia on WhatsApp +8562029991446 and we will send you the installer.</div>
+
+  <h2 style="margin-top:44px;font-size:1.3rem">Other programs</h2>
+  <div class="dl">
+    <article><h3>LaoSEAsia Photo Retouch</h3><span class="pill">Coming soon</span><p>Not released yet.</p><a class="btn ghost" href="#photo-retouch">About this program</a></article>
+    <article><h3>LaoSEAsia Family Tree Builder</h3><span class="pill">Coming soon</span><p>Not released yet.</p><a class="btn ghost" href="#family-tree">About this program</a></article>
+  </div>
+
+  <h2 style="margin-top:56px">Install Spectrum in three steps</h2>
+  <ol class="steps">
+    <li><b>Run the installer</b><span>Accept the prompts. You can add the right-click menu for audio and video files.</span></li>
+    <li><b>Open a song</b><span>Add layers, pick a look, press play. Export at 480p for free.</span></li>
+    <li><b>Unlock HD</b><span>Open About, then Activate Pro. Copy your Machine ID and order on the <a href="#buy">Buy now</a> page.</span></li>
+  </ol>
+
+  <h2 style="margin-top:56px">What Spectrum needs</h2>
+  <dl class="req">
+    <div><dt>System</dt><dd>Windows 10 or 11, 64-bit</dd></div>
+    <div><dt>Graphics</dt><dd>A graphics card with OpenGL, NVIDIA, AMD or Intel</dd></div>
+    <div><dt>For 1080p and 4K</dt><dd>A recent graphics card with hardware video encoding is recommended</dd></div>
+    <div><dt>Runtime</dt><dd>Microsoft .NET 8 Desktop Runtime, installed by setup</dd></div>
+  </dl>
+  <div class="warn">Windows may show a “SmartScreen” notice for new programs from small publishers. Choose “More info”, then “Run anyway”.</div>
+</div></section>
+
+<!-- ============ ABOUT ============ -->
+<section class="view" id="v-about"><div class="wrap">
+  <div class="phead"><span class="tag">About</span><h1>Made by LaoSEAsia</h1><p>LaoSEAsia builds Windows software in Laos for Southeast Asia. LaoSEAsia Spectrum serves singers, DJs, bands and video makers. Photo Retouch and Family Tree Builder are in development.</p></div>
+
+  <div class="split" style="margin-top:44px">
+    <div><h2>Why we build</h2></div>
+    <div style="display:grid;gap:16px;color:var(--mute)">
+      <p>Good software should be easy to use, fairly priced and supported in your own language and time zone. We keep our programs focused, and each one is a separate download.</p>
+      <p>Questions, ideas for new features or help with your key: write to us. We answer on WhatsApp.</p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:64px">Contact</h2>
+  <div class="contacts">
+    <a href="https://wa.me/8562029991446" target="_blank" rel="noopener"><small>WhatsApp</small><strong>+856 20 2999 1446</strong></a>
+    <a href="https://wa.me/8562056789838" target="_blank" rel="noopener"><small>WhatsApp</small><strong>+856 20 5678 9838</strong></a>
+    <a href="mailto:LaoSEAsia@gmail.com"><small>Email</small><strong>LaoSEAsia@gmail.com</strong></a>
+    <a href="https://facebook.com/laoseasia" target="_blank" rel="noopener"><small>Facebook</small><strong>facebook.com/laoseasia</strong></a>
+  </div>
+</div></section>
+
+<!-- ============ BUY ============ -->
+<section class="view" id="v-buy"><div class="wrap">
+  <div class="phead"><span class="tag">Buy now</span><h1>LaoSEAsia Spectrum Pro</h1><p>Pick a plan, enter your details and send the order on WhatsApp. We confirm payment and send your key. Plans for Photo Retouch and Family Tree Builder will be listed here when they are released.</p></div>
+
+  <div class="plans" id="plans" role="radiogroup" aria-label="Plan"></div>
+
+  <form class="form" id="order" novalidate>
+    <div><label for="f-name">Your name</label><input type="text" id="f-name" autocomplete="name" maxlength="40"><div class="err" id="e-name"></div></div>
+    <div><label for="f-mail">Your email</label><input type="email" id="f-mail" autocomplete="email" maxlength="60"><div class="err" id="e-mail"></div></div>
+    <div class="full"><label for="f-id">Machine ID (HW ID)</label><input type="text" class="mono" id="f-id" placeholder="ABCD-EFGH-JKLM-NPQR" maxlength="19" autocomplete="off" spellcheck="false">
+      <div class="hint">In the program: About, then Activate Pro. Copy the Machine ID and paste it here. A key only works on that computer.</div><div class="err" id="e-id"></div></div>
+    <div class="full"><label>Your order message</label><div class="sum" id="sum" aria-live="polite"></div></div>
+    <div class="full row">
+      <a class="btn primary" id="wa" href="#buy" target="_blank" rel="noopener">Send order on WhatsApp</a>
+      <button type="button" class="btn ghost" id="copy">Copy message</button>
+      <span class="status" id="st" role="status"></span>
+    </div>
+    <div class="full hint">Prefer the other number? <a id="wa2" href="#buy" target="_blank" rel="noopener">Send to +856 20 5678 9838</a>. The WhatsApp link opens with the message already written.</div>
+  </form>
+
+  <div class="tick">
+    <div><b>1. Send the order</b><span>WhatsApp opens with your plan, name, email and Machine ID filled in.</span></div>
+    <div><b>2. Pay</b><span>We reply with the payment details and confirm when it arrives.</span></div>
+    <div><b>3. Activate</b><span>You receive a key or a license file. Paste it in Activate Pro, or choose Import license file.</span></div>
+  </div>
+
+  <h2 style="margin-top:56px">Good to know</h2>
+  <div class="grid4" style="margin-top:20px">
+    <div><h3>One computer per key</h3><p>The key is made for your Machine ID and does not work on another PC.</p></div>
+    <div><h3>New Windows or new PC</h3><p>Send the new Machine ID on WhatsApp and we issue a new key.</p></div>
+    <div><h3>Prices in US dollars</h3><p>Shown in USD. Ask us on WhatsApp about payment options.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>LaoSEAsia Software</span><span>© LaoSEAsia · facebook.com/laoseasia · WhatsApp +8562029991446 · LaoSEAsia@gmail.com</span></div></footer>
+
+<script>
+/* ---- settings you can change ---- */
+const SITE = {
+  installerUrl: "",      // link to LaoSEAsia_Spectrum_NeedDotNET_Setup_1.0.0.exe
+  fullInstallerUrl: "",  // link to LaoSEAsia_Spectrum_Setup_1.0.0.exe (self-contained)
+  whatsapp: "8562029991446", whatsapp2: "8562056789838"
+};
+const PLANS = [
+  {id:"7d", name:"7 days", price:"1.99", note:"Try Pro for a week"},
+  {id:"1m", name:"1 month", price:"5", note:"One release"},
+  {id:"3m", name:"3 months", price:"10", note:"A short project"},
+  {id:"6m", name:"6 months", price:"15", note:"Half a year"},
+  {id:"1y", name:"1 year", price:"25", note:"A full year"},
+  {id:"life", name:"Lifetime", price:"199", note:"Pay once, no expiry"}
+];
+
+/* ---- language (English / Lao) ---- */
+const LO = {"Main": "ເມນູຫຼັກ", "Home": "ໜ້າຫຼັກ", "Software": "ຊອບແວ", "Download": "ດາວໂຫຼດ", "About": "ກ່ຽວກັບ", "Buy now": "ຊື້ດຽວນີ້", "LaoSEAsia · Windows software": "LaoSEAsia · ຊອບແວ Windows", "Tools for music, photos and family history.": "ເຄື່ອງມືສຳລັບດົນຕີ, ຮູບພາບ ແລະ ປະຫວັດຄອບຄົວ.", "Three Windows programs from LaoSEAsia. Spectrum is ready to download now. Photo Retouch and Family Tree Builder are on the way.": "ສາມໂປຣແກຣມ Windows ຈາກ LaoSEAsia. Spectrum ພ້ອມໃຫ້ດາວໂຫຼດແລ້ວ. Photo Retouch ແລະ Family Tree Builder ກຳລັງຈະມາເຖິງ.", "See all software": "ເບິ່ງຊອບແວທັງໝົດ", "Animated example from LaoSEAsia Spectrum": "ຕົວຢ່າງພາບເຄື່ອນໄຫວຈາກ LaoSEAsia Spectrum", "Animated example from Spectrum, drawn for this page. The real program reacts to your own music.": "ຕົວຢ່າງພາບເຄື່ອນໄຫວຈາກ Spectrum ທີ່ວາດໄວ້ສຳລັບໜ້ານີ້. ໂປຣແກຣມຈິງຈະຕອບສະໜອງຕໍ່ເພງຂອງທ່ານເອງ.", "Our software": "ຊອບແວຂອງພວກເຮົາ", "Each program is a separate download. Pick the one you need.": "ແຕ່ລະໂປຣແກຣມດາວໂຫຼດແຍກກັນ. ເລືອກອັນທີ່ທ່ານຕ້ອງການ.", "Available": "ມີໃຫ້ແລ້ວ", "Music visualizer with spectrums, light shows and a 3D concert stage. Exports MP4 up to 4K.": "ໂປຣແກຣມສະແດງພາບຈາກດົນຕີ ມີສະເປກຕຣຳ, ໄຟສະແດງ ແລະ ເວທີຄອນເສີດ 3D. ສົ່ງອອກ MP4 ສູງສຸດ 4K.", "View Spectrum": "ເບິ່ງ Spectrum", "Coming soon": "ເຖິງໄວໆນີ້", "Photo retouching software for Windows.": "ຊອບແວແຕ່ງຮູບສຳລັບ Windows.", "Learn more": "ຮຽນຮູ້ເພີ່ມເຕີມ", "Build and keep your family tree on your own computer.": "ສ້າງ ແລະ ເກັບຮັກສາແຜນຜັງຄອບຄົວໃນຄອມພິວເຕີຂອງທ່ານເອງ.", "Spectrum, in short": "Spectrum ໂດຍຫຍໍ້", "Add layers, set them to the beat and watch the preview react while the song plays.": "ເພີ່ມເລເຢີ, ຕັ້ງໃຫ້ຕາມຈັງຫວະ ແລະ ເບິ່ງພາບຕົວຢ່າງຕອບສະໜອງໃນຂະນະທີ່ເພງຫຼິ້ນ.", "Spectrum": "Spectrum", "Spectrum styles": "ແບບສະເປກຕຣຳ", "Bars, waves and more, with rainbow colour, opacity, scale and position on every layer.": "ແທ່ງ, ຄື້ນ ແລະ ອື່ນໆ ມີສີຮຸ້ງ, ຄວາມໂປ່ງໃສ, ຂະໜາດ ແລະ ຕຳແໜ່ງໃນທຸກເລເຢີ.", "Light": "ໄຟ", "Lights that follow the drums": "ໄຟທີ່ຕາມຈັງຫວະກອງ", "Kick, Snare, Tom, Hi-hat and Bass each drive their own lights.": "Kick, Snare, Tom, Hi-hat ແລະ Bass ແຕ່ລະອັນຄວບຄຸມໄຟຂອງຕົນເອງ.", "Concert": "ຄອນເສີດ", "3D concert stage": "ເວທີຄອນເສີດ 3D", "Moving heads, lasers, strobes, an LED screen and beams through the crowd.": "ໄຟຫົວເຄື່ອນທີ່, ເລເຊີ, ສະໂຕຣບ, ຈໍ LED ແລະ ລຳແສງຜ່ານຝູງຊົນ.", "Export": "ສົ່ງອອກ", "MP4 up to 4K, 60 fps": "MP4 ສູງສຸດ 4K, 60 fps", "GPU rendering with hardware encoding on NVIDIA, AMD and Intel graphics.": "ເຣັນເດີດ້ວຍ GPU ພ້ອມການເຂົ້າລະຫັດດ້ວຍຮາດແວໃນກາດຈໍ NVIDIA, AMD ແລະ Intel.", "Spectrum Pro from 1.99 USD": "Spectrum Pro ເລີ່ມຕົ້ນ 1.99 USD", "Free exports at 480p. A Pro key unlocks 720p, 1080p and 4K. Order on WhatsApp.": "ສົ່ງອອກ 480p ຟຣີ. ກະແຈ Pro ປົດລັອກ 720p, 1080p ແລະ 4K. ສັ່ງຊື້ທາງ WhatsApp.", "See prices": "ເບິ່ງລາຄາ", "All LaoSEAsia software": "ຊອບແວ LaoSEAsia ທັງໝົດ", "Windows programs built by LaoSEAsia. New programs are added here as they are released.": "ໂປຣແກຣມ Windows ທີ່ສ້າງໂດຍ LaoSEAsia. ໂປຣແກຣມໃໝ່ຈະຖືກເພີ່ມທີ່ນີ້ເມື່ອເປີດຕົວ.", "Music visualizer and MP4 renderer. Spectrum layers, drum-driven light shows, a 3D concert stage, picture and video layers, export up to 4K.": "ໂປຣແກຣມສະແດງພາບຈາກດົນຕີ ແລະ ເຣັນເດີ MP4. ເລເຢີສະເປກຕຣຳ, ໄຟສະແດງຕາມກອງ, ເວທີຄອນເສີດ 3D, ເລເຢີຮູບ ແລະ ວິດີໂອ, ສົ່ງອອກສູງສຸດ 4K.", "See features": "ເບິ່ງຄຸນສົມບັດ", "Photo retouching software for Windows. Features will be listed here before release.": "ຊອບແວແຕ່ງຮູບສຳລັບ Windows. ຄຸນສົມບັດຈະລົງໄວ້ທີ່ນີ້ກ່ອນເປີດຕົວ.", "Build and keep your family tree on your own computer. Features will be listed here before release.": "ສ້າງ ແລະ ເກັບຮັກສາແຜນຜັງຄອບຄົວໃນຄອມພິວເຕີຂອງທ່ານເອງ. ຄຸນສົມບັດຈະລົງໄວ້ທີ່ນີ້ກ່ອນເປີດຕົວ.", "Photo retouching software for Windows, from the makers of LaoSEAsia Spectrum.": "ຊອບແວແຕ່ງຮູບສຳລັບ Windows ຈາກຜູ້ສ້າງ LaoSEAsia Spectrum.", "In development": "ກຳລັງພັດທະນາ", "The feature list, screenshots and download will appear on this page when the program is ready. Tell us what you would like it to do and we will tell you when it is released.": "ລາຍການຄຸນສົມບັດ, ຮູບໜ້າຈໍ ແລະ ການດາວໂຫຼດຈະປາກົດໃນໜ້ານີ້ເມື່ອໂປຣແກຣມພ້ອມ. ບອກພວກເຮົາວ່າທ່ານຢາກໃຫ້ມັນເຮັດຫຍັງ ແລ້ວພວກເຮົາຈະແຈ້ງເມື່ອເປີດຕົວ.", "Message us on WhatsApp": "ສົ່ງຂໍ້ຄວາມຫາພວກເຮົາທາງ WhatsApp", "All software": "ຊອບແວທັງໝົດ", "Available now": "ມີໃຫ້ແລ້ວ", "A layer based music visualizer. Stack spectrums, lights, pictures, video and a concert stage, then export the result.": "ໂປຣແກຣມສະແດງພາບຈາກດົນຕີແບບເລເຢີ. ຊ້ອນສະເປກຕຣຳ, ໄຟ, ຮູບ, ວິດີໂອ ແລະ ເວທີຄອນເສີດ ແລ້ວສົ່ງອອກຜົນງານ.", "Buy Pro": "ຊື້ Pro", "Export size": "ຂະໜາດການສົ່ງອອກ", "Free": "ຟຣີ", "Pro": "Pro", "Included": "ລວມຢູ່ແລ້ວ", "Locked": "ຖືກລັອກ", "1080p, 30 and 60 fps": "1080p, 30 ແລະ 60 fps", "Spectrum layers": "ເລເຢີສະເປກຕຣຳ", "The classic visualizer, fully adjustable.": "ໂປຣແກຣມສະແດງພາບແບບຄລາສສິກ ປັບແຕ່ງໄດ້ເຕັມທີ່.", "Many spectrum styles": "ແບບສະເປກຕຣຳຫຼາຍແບບ", "that you can switch with one click.": "ທີ່ທ່ານປ່ຽນໄດ້ດ້ວຍການຄລິກດຽວ.", "Rainbow or single colour": "ສີຮຸ້ງ ຫຼື ສີດຽວ", ", with adjustable rainbow speed.": ", ປັບຄວາມໄວຂອງສີຮຸ້ງໄດ້.", "Opacity, scale and position": "ຄວາມໂປ່ງໃສ, ຂະໜາດ ແລະ ຕຳແໜ່ງ", "for every layer, plus beat reaction.": "ໃນທຸກເລເຢີ ພ້ອມການຕອບສະໜອງຕໍ່ຈັງຫວະ.", "Use as a screen.": "ໃຊ້ເປັນຈໍ.", "Any spectrum style can also be shown on the concert screen.": "ທຸກແບບສະເປກຕຣຳສາມາດສະແດງເທິງຈໍຄອນເສີດໄດ້ນຳ.", "Light layer and drum rig": "ເລເຢີໄຟ ແລະ ຊຸດກອງ", "Lights that move with the song, not just with volume.": "ໄຟທີ່ເຄື່ອນໄຫວຕາມເພງ, ບໍ່ແມ່ນພຽງແຕ່ຕາມລະດັບສຽງ.", "30 extra light styles": "ແບບໄຟເພີ່ມອີກ 30 ແບບ", "across beams, lasers, flares and club ambience.": "ທັງລຳແສງ, ເລເຊີ, ແສງແຟລ ແລະ ບັນຍາກາດຄລັບ.", "Drum rig with 5 channels:": "ຊຸດກອງ 5 ຊ່ອງ:", "Kick, Snare, Tom, Hi-hat and Bass line.": "Kick, Snare, Tom, Hi-hat ແລະ Bass line.", "Each channel is separate:": "ແຕ່ລະຊ່ອງແຍກກັນ:", "light type, colour, count, X and Y position, scale, opacity and sensitivity.": "ປະເພດໄຟ, ສີ, ຈຳນວນ, ຕຳແໜ່ງ X ແລະ Y, ຂະໜາດ, ຄວາມໂປ່ງໃສ ແລະ ຄວາມໄວຕໍ່ສຽງ.", "Follow the drums.": "ຕາມກອງ.", "The light console can run automatic cues from the same drum detection.": "ຄອນໂຊນໄຟສາມາດຮັນຄິວອັດຕະໂນມັດຈາກການກວດຈັບກອງດຽວກັນ.", "Kick": "Kick", "Snare": "Snare", "Tom": "Tom", "Hi-hat": "Hi-hat", "Bass line": "Bass line", "Concert stage": "ເວທີຄອນເສີດ", "Its own layer. Add it with “+ Concert”.": "ເປັນເລເຢີແຍກ. ເພີ່ມດ້ວຍປຸ່ມ “+ Concert”.", "Animated example of concert stage lights": "ຕົວຢ່າງພາບເຄື່ອນໄຫວຂອງໄຟເວທີຄອນເສີດ", "Real 3D stage": "ເວທີ 3D ແທ້", "measured in metres, with truss, towers, LED wall, haze and a crowd.": "ວັດເປັນແມັດ ມີໂຄງເຫຼັກ, ຫໍຄອຍ, ຝາ LED, ໝອກ ແລະ ຝູງຊົນ.", "12 fixture types,": "ໄຟ 12 ປະເພດ,", "each with its own on and off switch: moving heads (beam, spot and wash are separate), lasers, strobes, blinders and more.": "ແຕ່ລະປະເພດມີສະວິດເປີດ-ປິດຂອງຕົນເອງ: ໄຟຫົວເຄື່ອນທີ່ (beam, spot ແລະ wash ແຍກກັນ), ເລເຊີ, ສະໂຕຣບ, ບລາຍເດີ ແລະ ອື່ນໆ.", "Light routing.": "ການສົ່ງສັນຍານໄຟ.", "Send Top, Left, Right, Floor and Audience lights to Kick, Snare, Tom, Hi-hat, Bass line, Always or Off. Optional colour per zone.": "ສົ່ງໄຟດ້ານເທິງ, ຊ້າຍ, ຂວາ, ພື້ນ ແລະ ຜູ້ຊົມ ໄປຫາ Kick, Snare, Tom, Hi-hat, Bass line, ເປີດຕະຫຼອດ ຫຼື ປິດ. ເລືອກສີແຕ່ລະໂຊນໄດ້.", "Beams through the audience": "ລຳແສງຜ່ານຜູ້ຊົມ", "for the big festival look.": "ໃຫ້ໄດ້ລັກສະນະເທດສະການໃຫຍ່.", "Music styles.": "ແບບດົນຕີ.", "Auto-detect, or choose EDM, DJ, Dance, Pop, Ballad, Rock, Hip-hop or Custom, so slow songs look slow and drops look big.": "ກວດຈັບອັດຕະໂນມັດ ຫຼື ເລືອກ EDM, DJ, Dance, Pop, Ballad, Rock, Hip-hop ຫຼື Custom ເພື່ອໃຫ້ເພງຊ້າເບິ່ງນິ້ມນວນ ແລະ ຊ່ວງ drop ເບິ່ງຍິ່ງໃຫຍ່.", "Show sections.": "ຊ່ວງຂອງການສະແດງ.", "Intro, build-up, drop, breakdown and outro follow the energy of the song.": "Intro, build-up, drop, breakdown ແລະ outro ຕາມພະລັງງານຂອງເພງ.", "Realism control": "ການປັບຄວາມເປັນຈິງ", "for soft light mixing and a lens-like vignette.": "ສຳລັບການຜະສົມແສງແບບນຸ້ມນວນ ແລະ ຂອບມືດແບບເລນ.", "Safe strobe.": "ສະໂຕຣບປອດໄພ.", "Strobe flashes are limited to 3 per second.": "ແສງແຟລດຂອງສະໂຕຣບຖືກຈຳກັດໄວ້ 3 ຄັ້ງຕໍ່ວິນາທີ.", "BG screen behind the DJ": "ຈໍພື້ນຫຼັງຢູ່ຫຼັງ DJ", "The LED monitor in the middle of the stage.": "ຈໍ LED ຢູ່ກາງເວທີ.", "Picture or video": "ຮູບ ຫຼື ວິດີໂອ", "on the screen, with opacity, scale, position and beat zoom.": "ເທິງຈໍ ພ້ອມຄວາມໂປ່ງໃສ, ຂະໜາດ, ຕຳແໜ່ງ ແລະ ຊູມຕາມຈັງຫວະ.", "Any spectrum style": "ທຸກແບບສະເປກຕຣຳ", "on top, with rainbow or one colour.": "ຢູ່ດ້ານເທິງ ດ້ວຍສີຮຸ້ງ ຫຼື ສີດຽວ.", "Fill screen": "ເຕັມຈໍ", "mode for narrow or portrait windows.": "ໂໝດສຳລັບໜ້າຕ່າງແຄບ ຫຼື ແນວຕັ້ງ.", "Picture and video layers": "ເລເຢີຮູບ ແລະ ວິດີໂອ", "Your artwork, logo or background clip.": "ຮູບຜົນງານ, ໂລໂກ້ ຫຼື ຄລິບພື້ນຫຼັງຂອງທ່ານ.", "Picture spin": "ຮູບໝູນ", "like a CD disc or a clock hand, with adjustable speed.": "ຄືແຜ່ນ CD ຫຼື ເຂັມໂມງ ປັບຄວາມໄວໄດ້.", "Video layers": "ເລເຢີວິດີໂອ", "play through FFmpeg with a frame queue for smooth playback, also as a background.": "ຫຼິ້ນຜ່ານ FFmpeg ດ້ວຍຄິວເຟຣມເພື່ອໃຫ້ລື່ນໄຫຼ ໃຊ້ເປັນພື້ນຫຼັງໄດ້ນຳ.", "Position, scale and opacity": "ຕຳແໜ່ງ, ຂະໜາດ ແລະ ຄວາມໂປ່ງໃສ", "on every layer.": "ໃນທຸກເລເຢີ.", "MP4 export": "ການສົ່ງອອກ MP4", "Built for long songs and big sizes.": "ສ້າງມາສຳລັບເພງຍາວ ແລະ ຂະໜາດໃຫຍ່.", "480p free.": "480p ຟຣີ.", "720p, 1080p (30 and 60 fps) and 4K with Pro.": "720p, 1080p (30 ແລະ 60 fps) ແລະ 4K ດ້ວຍ Pro.", "GPU rendering.": "ເຣັນເດີດ້ວຍ GPU.", "Frames are drawn on the graphics card and handed to FFmpeg while the next frame is already drawing.": "ເຟຣມຖືກວາດໃນກາດຈໍ ແລ້ວສົ່ງໃຫ້ FFmpeg ໃນຂະນະທີ່ເຟຣມຖັດໄປກຳລັງຖືກວາດ.", "Hardware encoding": "ການເຂົ້າລະຫັດດ້ວຍຮາດແວ", "through NVIDIA NVENC, AMD AMF or Intel QuickSync, with a CPU fallback.": "ຜ່ານ NVIDIA NVENC, AMD AMF ຫຼື Intel QuickSync ແລະ ມີ CPU ສຳຮອງ.", "Video colours tagged BT.709": "ສີວິດີໂອຕິດແທັກ BT.709", "so YouTube and phones show the right colours.": "ເພື່ອໃຫ້ YouTube ແລະ ໂທລະສັບສະແດງສີຖືກຕ້ອງ.", "1080p 30": "1080p 30", "1080p 60": "1080p 60", "Presets, projects and Windows": "ພຣີເຊັດ, ໂປຣເຈັກ ແລະ Windows", "Save your work and open it fast.": "ບັນທຶກງານ ແລະ ເປີດໄດ້ໄວ.", "Preset files (.lsa)": "ໄຟລ໌ພຣີເຊັດ (.lsa)", "for looks you want to reuse.": "ສຳລັບລັກສະນະທີ່ທ່ານຢາກໃຊ້ຊ້ຳ.", "Project files (.lsaprj)": "ໄຟລ໌ໂປຣເຈັກ (.lsaprj)", "that pack your pictures and videos with the layers, so a project moves to another PC.": "ທີ່ຫໍ່ຮູບ ແລະ ວິດີໂອພ້ອມເລເຢີ ເພື່ອຍ້າຍໂປຣເຈັກໄປຄອມເຄື່ອງອື່ນໄດ້.", "Right-click “Play with LaoSEAsia Spectrum”": "ຄລິກຂວາ “Play with LaoSEAsia Spectrum”", "on audio and video files, and a choice to make it your default player.": "ເທິງໄຟລ໌ສຽງ ແລະ ວິດີໂອ ແລະ ມີຕົວເລືອກຕັ້ງເປັນໂປຣແກຣມຫຼິ້ນຫຼັກ.", "Flat, modern dark interface": "ໜ້າຕາແບບແບນ ທັນສະໄໝ ໂທນມືດ", "with collapsible property groups.": "ມີກຸ່ມຄຸນສົມບັດທີ່ພັບເກັບໄດ້.", "Pro licence": "ໃບອະນຸຍາດ Pro", "Simple and tied to your computer.": "ງ່າຍ ແລະ ຜູກກັບຄອມພິວເຕີຂອງທ່ານ.", "Machine locked key.": "ກະແຈລັອກກັບເຄື່ອງ.", "You send your Machine ID, LaoSEAsia returns a key made for that computer.": "ທ່ານສົ່ງ Machine ID, LaoSEAsia ສົ່ງກະແຈທີ່ເຮັດສະເພາະເຄື່ອງນັ້ນກັບຄືນ.", "Your name and email": "ຊື່ ແລະ ອີເມວຂອງທ່ານ", "are written into the key and shown in the About window.": "ຖືກຂຽນໄວ້ໃນກະແຈ ແລະ ສະແດງໃນໜ້າຕ່າງ About.", "7 days to lifetime.": "ຕັ້ງແຕ່ 7 ວັນ ຫາ ຕະຫຼອດຊີວິດ.", "Timed keys show the days left.": "ກະແຈທີ່ມີກຳນົດເວລາຈະສະແດງຈຳນວນວັນທີ່ເຫຼືອ.", "Reinstalling Windows?": "ຕິດຕັ້ງ Windows ໃໝ່?", "Send the Machine ID again to get your key re-issued.": "ສົ່ງ Machine ID ອີກຄັ້ງເພື່ອຂໍກະແຈອອກໃໝ່.", "Try it free, then unlock HD": "ລອງຟຣີ ແລ້ວປົດລັອກ HD", "Download the software and export in 480p without a key.": "ດາວໂຫຼດຊອບແວ ແລະ ສົ່ງອອກ 480p ໂດຍບໍ່ຕ້ອງມີກະແຈ.", "Download LaoSEAsia software": "ດາວໂຫຼດຊອບແວ LaoSEAsia", "Windows 10 and 11, 64-bit. Each program is a separate installer.": "Windows 10 ແລະ 11, 64-bit. ແຕ່ລະໂປຣແກຣມມີຕົວຕິດຕັ້ງແຍກກັນ.", "Free to use with 480p export. Add a Pro key any time from inside the program.": "ໃຊ້ຟຣີດ້ວຍການສົ່ງອອກ 480p. ເພີ່ມກະແຈ Pro ເມື່ອໃດກໍໄດ້ຈາກໃນໂປຣແກຣມ.", "Installer, small": "ຕົວຕິດຕັ້ງ, ຂະໜາດນ້ອຍ", "The smallest download. Setup checks for the Microsoft .NET 8 Desktop Runtime and installs it if it is missing.": "ດາວໂຫຼດນ້ອຍທີ່ສຸດ. ຕົວຕິດຕັ້ງຈະກວດ Microsoft .NET 8 Desktop Runtime ແລະ ຕິດຕັ້ງໃຫ້ຖ້າຍັງບໍ່ມີ.", "Windows 10 / 11, 64-bit": "Windows 10 / 11, 64-bit", "Download installer": "ດາວໂຫຼດຕົວຕິດຕັ້ງ", "Installer with .NET included": "ຕົວຕິດຕັ້ງທີ່ມີ .NET ລວມ", "Larger file that carries the .NET runtime inside, so it also installs on a computer without internet.": "ໄຟລ໌ໃຫຍ່ກວ່າທີ່ມີ .NET runtime ຢູ່ພາຍໃນ ຈຶ່ງຕິດຕັ້ງໄດ້ໃນຄອມທີ່ບໍ່ມີອິນເຕີເນັດ.", "Download full installer": "ດາວໂຫຼດຕົວຕິດຕັ້ງເຕັມ", "The download links are not set on this page yet. Message LaoSEAsia on WhatsApp +8562029991446 and we will send you the installer.": "ລິ້ງດາວໂຫຼດຍັງບໍ່ໄດ້ຕັ້ງໃນໜ້ານີ້. ສົ່ງຂໍ້ຄວາມຫາ LaoSEAsia ທາງ WhatsApp +8562029991446 ແລ້ວພວກເຮົາຈະສົ່ງຕົວຕິດຕັ້ງໃຫ້.", "Other programs": "ໂປຣແກຣມອື່ນໆ", "Not released yet.": "ຍັງບໍ່ທັນເປີດຕົວ.", "About this program": "ກ່ຽວກັບໂປຣແກຣມນີ້", "Install Spectrum in three steps": "ຕິດຕັ້ງ Spectrum ໃນສາມຂັ້ນຕອນ", "Run the installer": "ຣັນຕົວຕິດຕັ້ງ", "Accept the prompts. You can add the right-click menu for audio and video files.": "ຕອບຕົກລົງຕາມຂັ້ນຕອນ. ທ່ານເພີ່ມເມນູຄລິກຂວາສຳລັບໄຟລ໌ສຽງ ແລະ ວິດີໂອໄດ້.", "Open a song": "ເປີດເພງ", "Add layers, pick a look, press play. Export at 480p for free.": "ເພີ່ມເລເຢີ, ເລືອກລັກສະນະ, ກົດຫຼິ້ນ. ສົ່ງອອກ 480p ໄດ້ຟຣີ.", "Unlock HD": "ປົດລັອກ HD", "Open About, then Activate Pro. Copy your Machine ID and order on the": "ເປີດ About ແລ້ວ Activate Pro. ຄັດລອກ Machine ID ແລ້ວສັ່ງຊື້ທີ່ໜ້າ", "page.": ".", "What Spectrum needs": "Spectrum ຕ້ອງການຫຍັງ", "System": "ລະບົບ", "Windows 10 or 11, 64-bit": "Windows 10 ຫຼື 11, 64-bit", "Graphics": "ກາດຈໍ", "A graphics card with OpenGL, NVIDIA, AMD or Intel": "ກາດຈໍທີ່ຮອງຮັບ OpenGL, NVIDIA, AMD ຫຼື Intel", "For 1080p and 4K": "ສຳລັບ 1080p ແລະ 4K", "A recent graphics card with hardware video encoding is recommended": "ແນະນຳກາດຈໍລຸ້ນໃໝ່ທີ່ມີການເຂົ້າລະຫັດວິດີໂອດ້ວຍຮາດແວ", "Runtime": "Runtime", "Microsoft .NET 8 Desktop Runtime, installed by setup": "Microsoft .NET 8 Desktop Runtime ຕິດຕັ້ງໂດຍຕົວຕິດຕັ້ງ", "Windows may show a “SmartScreen” notice for new programs from small publishers. Choose “More info”, then “Run anyway”.": "Windows ອາດສະແດງແຈ້ງເຕືອນ “SmartScreen” ສຳລັບໂປຣແກຣມໃໝ່ຈາກຜູ້ເຜີຍແຜ່ລາຍນ້ອຍ. ເລືອກ “More info” ແລ້ວ “Run anyway”.", "Made by LaoSEAsia": "ສ້າງໂດຍ LaoSEAsia", "LaoSEAsia builds Windows software in Laos for Southeast Asia. LaoSEAsia Spectrum serves singers, DJs, bands and video makers. Photo Retouch and Family Tree Builder are in development.": "LaoSEAsia ສ້າງຊອບແວ Windows ໃນລາວ ເພື່ອພາກພື້ນອາຊີຕາເວັນອອກສຽງໃຕ້. LaoSEAsia Spectrum ຮັບໃຊ້ນັກຮ້ອງ, DJ, ວົງດົນຕີ ແລະ ຜູ້ເຮັດວິດີໂອ. Photo Retouch ແລະ Family Tree Builder ກຳລັງພັດທະນາ.", "Why we build": "ເປັນຫຍັງພວກເຮົາສ້າງ", "Good software should be easy to use, fairly priced and supported in your own language and time zone. We keep our programs focused, and each one is a separate download.": "ຊອບແວທີ່ດີຄວນໃຊ້ງ່າຍ, ລາຄາຍຸຕິທຳ ແລະ ມີການຊ່ວຍເຫຼືອໃນພາສາ ແລະ ເຂດເວລາຂອງທ່ານເອງ. ພວກເຮົາເນັ້ນແຕ່ລະໂປຣແກຣມໃຫ້ຊັດເຈນ ແລະ ແຕ່ລະອັນດາວໂຫຼດແຍກກັນ.", "Questions, ideas for new features or help with your key: write to us. We answer on WhatsApp.": "ມີຄຳຖາມ, ແນວຄິດຄຸນສົມບັດໃໝ່ ຫຼື ຕ້ອງການຄວາມຊ່ວຍເຫຼືອເລື່ອງກະແຈ: ຂຽນຫາພວກເຮົາ. ພວກເຮົາຕອບທາງ WhatsApp.", "Contact": "ຕິດຕໍ່", "Email": "ອີເມວ", "Click to write an email": "ກົດເພື່ອຂຽນອີເມວ", "LaoSEAsia Spectrum Pro": "LaoSEAsia Spectrum Pro", "Pick a plan, enter your details and send the order on WhatsApp. We confirm payment and send your key. Plans for Photo Retouch and Family Tree Builder will be listed here when they are released.": "ເລືອກແພັກເກດ, ປ້ອນຂໍ້ມູນຂອງທ່ານ ແລ້ວສົ່ງຄຳສັ່ງຊື້ທາງ WhatsApp. ພວກເຮົາຢືນຢັນການຊຳລະ ແລະ ສົ່ງກະແຈໃຫ້. ແພັກເກດຂອງ Photo Retouch ແລະ Family Tree Builder ຈະລົງໄວ້ທີ່ນີ້ເມື່ອເປີດຕົວ.", "Plan": "ແພັກເກດ", "Your name": "ຊື່ຂອງທ່ານ", "Your email": "ອີເມວຂອງທ່ານ", "Machine ID (HW ID)": "Machine ID (HW ID)", "In the program: About, then Activate Pro. Copy the Machine ID and paste it here. A key only works on that computer.": "ໃນໂປຣແກຣມ: About ແລ້ວ Activate Pro. ຄັດລອກ Machine ID ແລ້ວວາງທີ່ນີ້. ກະແຈໃຊ້ໄດ້ສະເພາະຄອມເຄື່ອງນັ້ນ.", "Your order message": "ຂໍ້ຄວາມສັ່ງຊື້ຂອງທ່ານ", "Send order on WhatsApp": "ສົ່ງຄຳສັ່ງຊື້ທາງ WhatsApp", "Copy message": "ຄັດລອກຂໍ້ຄວາມ", "Prefer the other number?": "ຢາກໃຊ້ເບີອື່ນ?", "Send to +856 20 5678 9838": "ສົ່ງໄປ +856 20 5678 9838", ". The WhatsApp link opens with the message already written.": ". ລິ້ງ WhatsApp ຈະເປີດພ້ອມຂໍ້ຄວາມທີ່ຂຽນໄວ້ແລ້ວ.", "1. Send the order": "1. ສົ່ງຄຳສັ່ງຊື້", "WhatsApp opens with your plan, name, email and Machine ID filled in.": "WhatsApp ຈະເປີດພ້ອມແພັກເກດ, ຊື່, ອີເມວ ແລະ Machine ID ທີ່ໃສ່ໄວ້ແລ້ວ.", "2. Pay": "2. ຊຳລະເງິນ", "We reply with the payment details and confirm when it arrives.": "ພວກເຮົາຕອບກັບດ້ວຍລາຍລະອຽດການຊຳລະ ແລະ ຢືນຢັນເມື່ອໄດ້ຮັບເງິນ.", "3. Activate": "3. ເປີດໃຊ້ງານ", "You receive a key or a license file. Paste it in Activate Pro, or choose Import license file.": "ທ່ານຈະໄດ້ຮັບກະແຈ ຫຼື ໄຟລ໌ໃບອະນຸຍາດ. ວາງໃນ Activate Pro ຫຼື ເລືອກ Import license file.", "Good to know": "ຄວນຮູ້", "One computer per key": "ໜຶ່ງກະແຈ ຕໍ່ ໜຶ່ງຄອມ", "The key is made for your Machine ID and does not work on another PC.": "ກະແຈຖືກເຮັດສຳລັບ Machine ID ຂອງທ່ານ ແລະ ໃຊ້ບໍ່ໄດ້ໃນຄອມເຄື່ອງອື່ນ.", "New Windows or new PC": "Windows ໃໝ່ ຫຼື ຄອມໃໝ່", "Send the new Machine ID on WhatsApp and we issue a new key.": "ສົ່ງ Machine ID ໃໝ່ທາງ WhatsApp ແລ້ວພວກເຮົາອອກກະແຈໃໝ່ໃຫ້.", "Prices in US dollars": "ລາຄາເປັນໂດລາສະຫະລັດ", "Shown in USD. Ask us on WhatsApp about payment options.": "ສະແດງເປັນ USD. ສອບຖາມທາງ WhatsApp ກ່ຽວກັບວິທີຊຳລະ.", "© LaoSEAsia · facebook.com/laoseasia · WhatsApp +8562029991446 · LaoSEAsia@gmail.com": "© LaoSEAsia · facebook.com/laoseasia · WhatsApp +8562029991446 · LaoSEAsia@gmail.com", "Enter your name.": "ກະລຸນາປ້ອນຊື່ຂອງທ່ານ.", "Enter a valid email.": "ກະລຸນາປ້ອນອີເມວທີ່ຖືກຕ້ອງ.", "The Machine ID has 16 letters and digits.": "Machine ID ມີ 16 ຕົວອັກສອນ ແລະ ຕົວເລກ.", "WhatsApp opened. Send the message to finish your order.": "ເປີດ WhatsApp ແລ້ວ. ສົ່ງຂໍ້ຄວາມເພື່ອສຳເລັດການສັ່ງຊື້.", "Message copied.": "ຄັດລອກຂໍ້ຄວາມແລ້ວ.", "Press Ctrl+C to copy the selected message.": "ກົດ Ctrl+C ເພື່ອຄັດລອກຂໍ້ຄວາມທີ່ເລືອກ.", "7 days": "7 ວັນ", "1 month": "1 ເດືອນ", "3 months": "3 ເດືອນ", "6 months": "6 ເດືອນ", "1 year": "1 ປີ", "Lifetime": "ຕະຫຼອດຊີວິດ", "Try Pro for a week": "ລອງ Pro ໜຶ່ງອາທິດ", "One release": "ສຳລັບການປ່ອຍເພງໜຶ່ງຄັ້ງ", "A short project": "ໂປຣເຈັກສັ້ນໆ", "Half a year": "ເຄິ່ງປີ", "A full year": "ເຕັມໜຶ່ງປີ", "Pay once, no expiry": "ຈ່າຍຄັ້ງດຽວ ບໍ່ໝົດອາຍຸ"};
+let lang = "en";
+const T = k => (lang==="lo" && (k in LO)) ? LO[k] : k;
+const i18nNodes=[], i18nAttrs=[];
+function collect(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+    if(!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+    const p=n.parentElement; if(!p||p.closest("script,style,svg,#plans,#sum,.err,#st,.lang")) return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT; }});
+  let n; while((n=w.nextNode())) i18nNodes.push({n,en:n.nodeValue});
+  document.querySelectorAll("[aria-label]").forEach(e=>i18nAttrs.push({e,en:e.getAttribute("aria-label")}));
+}
+function applyLang(){
+  document.documentElement.lang = lang==="lo" ? "lo" : "en";
+  i18nNodes.forEach(o=>{
+    const k=o.en.replace(/\s+/g," ").trim();
+    if(lang==="lo" && (k in LO)){ const lo=LO[k], lead=/^[.,]/.test(lo)?"":(o.en.match(/^\s*/)[0]?" ":""), trail=o.en.match(/\s*$/)[0]?" ":""; o.n.nodeValue=lead+lo+trail; }
+    else o.n.nodeValue=o.en;
+  });
+  i18nAttrs.forEach(o=>o.e.setAttribute("aria-label", T(o.en)));
+  renderPlans();
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.l===lang)));
+  document.querySelectorAll(".err").forEach(e=>e.textContent="");
+  document.getElementById("st").textContent="";
+}
+
+/* ---- router (hash based) ---- */
+const VIEWS = ["home","software","spectrum","photo-retouch","family-tree","download","about","buy"];
+const NAVOF = {spectrum:"software","photo-retouch":"software","family-tree":"software"};
+function route(){
+  let v = (location.hash||"").replace("#",""); if(!VIEWS.includes(v)) v = "home";
+  VIEWS.forEach(n=>document.getElementById("v-"+n).classList.toggle("on", n===v));
+  document.querySelectorAll("nav a").forEach(a=>{ if(a.dataset.v===(NAVOF[v]||v)) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  window.scrollTo(0,0); heroOn = v==="home"; beamsOn = v==="spectrum";
+  if(reduce) { drawHero(0); drawBeams(0); }
+}
+window.addEventListener("hashchange", route);
+
+/* ---- "coming soon" messages ---- */
+["photo","family"].forEach(k=>{
+  const name=k==="photo"?"LaoSEAsia Photo Retouch":"LaoSEAsia Family Tree Builder";
+  document.getElementById("n-"+k).href="https://wa.me/"+SITE.whatsapp+"?text="+encodeURIComponent("Hello LaoSEAsia, I am interested in "+name+". Please tell me when it is released.");
+});
+
+/* ---- download links ---- */
+(function(){
+  const a=document.getElementById("dl1"), b=document.getElementById("dl2");
+  let missing=false;
+  [[a,SITE.installerUrl],[b,SITE.fullInstallerUrl]].forEach(([el,u])=>{
+    if(u){ el.href=u; }
+    else { missing=true; el.setAttribute("aria-disabled","true"); el.addEventListener("click",e=>e.preventDefault()); }
+  });
+  document.getElementById("dlwarn").hidden=!missing;
+})();
+
+/* ---- buy form ---- */
+const sel = {plan:"1m"};
+(function(){
+  const box=document.getElementById("plans");
+  renderPlans();
+  box.addEventListener("change",e=>{ sel.plan=e.target.value; update(); });
+  ["f-name","f-mail","f-id"].forEach(i=>document.getElementById(i).addEventListener("input",update));
+  document.getElementById("f-id").addEventListener("input",e=>{
+    const raw=e.target.value.toUpperCase().replace(/[^A-Z2-7]/g,"").slice(0,16);
+    e.target.value=raw.replace(/(.{4})(?=.)/g,"$1-"); update();
+  });
+  document.getElementById("order").addEventListener("submit",e=>e.preventDefault());
+  document.getElementById("copy").addEventListener("click",copyMsg);
+  document.getElementById("wa").addEventListener("click",e=>{ if(!valid(true)) e.preventDefault(); else setSt(T("WhatsApp opened. Send the message to finish your order.")); });
+  document.getElementById("wa2").addEventListener("click",e=>{ if(!valid(true)) e.preventDefault(); });
+  update();
+})();
+function renderPlans(){
+  const box=document.getElementById("plans"); box.innerHTML="";
+  PLANS.forEach(p=>{
+    const d=document.createElement("div"); d.className="plan";
+    d.innerHTML=`<input type="radio" name="plan" id="p-${p.id}" value="${p.id}" ${p.id===sel.plan?"checked":""}><label for="p-${p.id}"><div class="n">${T(p.name)}</div><div class="p">${p.price} <small>USD</small></div><div class="s">${T(p.note)}</div></label>`;
+    box.appendChild(d);
+  });
+}
+function plan(){ return PLANS.find(p=>p.id===sel.plan); }
+function message(){
+  const p=plan(), n=document.getElementById("f-name").value.trim()||"(your name)", m=document.getElementById("f-mail").value.trim()||"(your email)", id=document.getElementById("f-id").value.trim()||"(your Machine ID)";
+  return `Hello LaoSEAsia, I would like to buy LaoSEAsia_Spectrum Pro.\nPlan: ${p.name} - ${p.price} USD\nName: ${n}\nEmail: ${m}\nHW ID (Machine ID): ${id}\nPlease send me the license key.`;
+}
+function valid(show){
+  const n=document.getElementById("f-name").value.trim(), m=document.getElementById("f-mail").value.trim(), id=document.getElementById("f-id").value.replace(/-/g,"");
+  const eN=n.length<2?T("Enter your name."):"", eM=!/^\S+@\S+\.\S+$/.test(m)?T("Enter a valid email."):"", eI=id.length!==16?T("The Machine ID has 16 letters and digits."):"";
+  if(show){ document.getElementById("e-name").textContent=eN; document.getElementById("e-mail").textContent=eM; document.getElementById("e-id").textContent=eI; }
+  return !(eN||eM||eI);
+}
+function update(){
+  const msg=message(); document.getElementById("sum").textContent=msg;
+  const q=encodeURIComponent(msg);
+  document.getElementById("wa").href="https://wa.me/"+SITE.whatsapp+"?text="+q;
+  document.getElementById("wa2").href="https://wa.me/"+SITE.whatsapp2+"?text="+q;
+}
+function setSt(t){ document.getElementById("st").textContent=t; }
+async function copyMsg(){
+  if(!valid(true)) return;
+  const t=message();
+  try{ await navigator.clipboard.writeText(t); setSt(T("Message copied.")); }
+  catch(e){ const s=document.getElementById("sum"), r=document.createRange(); r.selectNodeContents(s); const g=getSelection(); g.removeAllRanges(); g.addRange(r); setSt(T("Press Ctrl+C to copy the selected message.")); }
+}
+
+/* ---- hero spectrum (synthetic, drawn for the page) ---- */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let heroOn=true, beamsOn=false;
+const hc=document.getElementById("hero"), hx=hc.getContext("2d");
+function fit(c){ const r=c.getBoundingClientRect(), d=Math.min(devicePixelRatio||1,2); if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){ c.width=Math.round(r.width*d); c.height=Math.round(r.height*d); } return d; }
+function level(i,n,t){
+  const x=i/n, beat=Math.pow(Math.max(0,Math.sin(t*Math.PI*2*2.0)),6);
+  const bassShape=Math.exp(-x*5.5), mid=0.5+0.5*Math.sin(t*3.1+i*0.55), hi=0.5+0.5*Math.sin(t*7.3+i*1.3);
+  return Math.min(1, 0.08 + bassShape*(0.45+0.55*beat) + (1-bassShape)*(0.18*mid+0.1*hi)*(0.6+0.4*Math.sin(t*0.7+x*4)));
+}
+function drawHero(t){
+  const d=fit(hc), W=hc.width, H=hc.height; hx.clearRect(0,0,W,H);
+  const n=Math.max(24,Math.floor(W/d/14)), gap=4*d, bw=(W-gap*(n-1))/n;
+  for(let i=0;i<n;i++){
+    const m=i<n/2?i:n-1-i, v=level(m,n/2,t), h=Math.max(4*d,v*H*0.92), x=i*(bw+gap);
+    hx.fillStyle=`hsl(${(i/n*320+t*40)%360} 90% 60%)`; hx.beginPath(); hx.roundRect(x,H-h,bw,h,Math.min(bw/2,6*d)); hx.fill();
+  }
+}
+const bc=document.getElementById("beams"), bx=bc.getContext("2d");
+function drawBeams(t){
+  const d=fit(bc), W=bc.width, H=bc.height; bx.clearRect(0,0,W,H);
+  bx.globalCompositeOperation="lighter";
+  const beat=Math.pow(Math.max(0,Math.sin(t*Math.PI*2*2.0)),6);
+  const cols=[[255,60,90],[60,160,255],[180,90,255],[60,220,140],[255,190,60]];
+  for(let k=0;k<10;k++){
+    const x0=W*(0.1+0.8*k/9), a=Math.sin(t*0.9+k*0.8)*0.55+(k-4.5)*0.06, len=H*1.15, c=cols[k%5];
+    const x1=x0+Math.sin(a)*len, y1=len*Math.cos(a)*0.95, wid=H*(0.05+0.05*beat);
+    const g=bx.createLinearGradient(x0,0,x1,y1); g.addColorStop(0,`rgba(${c},${0.55+0.3*beat})`); g.addColorStop(1,`rgba(${c},0)`);
+    bx.fillStyle=g; bx.beginPath(); bx.moveTo(x0-3*d,0); bx.lineTo(x0+3*d,0); bx.lineTo(x1+wid,y1); bx.lineTo(x1-wid,y1); bx.closePath(); bx.fill();
+  }
+  bx.globalCompositeOperation="source-over"; bx.fillStyle="#05060C";
+  for(let i=0;i<60;i++){ const x=(i+0.5)/60*W, hh=H*(0.07+0.04*Math.sin(i*12.9898)), r=H*0.05; bx.beginPath(); bx.arc(x,H-hh,r,0,7); bx.fill(); bx.fillRect(x-r*1.1,H-hh,r*2.2,hh); }
+}
+let t0=performance.now();
+function loop(now){
+  const t=(now-t0)/1000;
+  if(heroOn) drawHero(t); else if(beamsOn) drawBeams(t);
+  if(!reduce) requestAnimationFrame(loop);
+}
+collect();
+document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>{ lang=b.dataset.l; try{ localStorage.setItem("lsa-lang",lang); }catch(e){} applyLang(); }));
+try{ const sv=localStorage.getItem("lsa-lang"); if(sv==="lo"||sv==="en") lang=sv; else if((navigator.language||"").toLowerCase().startsWith("lo")) lang="lo"; }catch(e){}
+applyLang();
+route();
+if(reduce){ drawHero(0.1); addEventListener("resize",()=>{drawHero(0.1);drawBeams(0.1)}); } else requestAnimationFrame(loop);
+</script>
